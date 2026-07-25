@@ -39,11 +39,11 @@ export default async function ProductsPage({
   if (params.q) {
     query = query.or(`title.ilike.%${params.q}%,description.ilike.%${params.q}%`);
   }
-  if (params.category) {
-    const cat = (categories as Category[] | null)?.find(
-      (c) => c.slug === params.category
-    );
-    if (cat) query = query.eq("category_id", cat.id);
+  const activeCat = (categories as Category[] | null)?.find(
+    (c) => c.slug === params.category
+  );
+  if (params.category && activeCat) {
+    query = query.eq("category_id", activeCat.id);
   }
   if (params.min) query = query.gte("price", Number(params.min));
   if (params.max) query = query.lte("price", Number(params.max));
@@ -71,102 +71,137 @@ export default async function ProductsPage({
     return `/products?${sp.toString()}`;
   };
 
+  const pageTitle = params.q
+    ? `Results for “${params.q}”`
+    : activeCat?.name ?? "All products";
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <h1 className="text-2xl font-bold text-stone-900">
-        {params.q ? `Results for “${params.q}”` : "All products"}
-      </h1>
+    <div>
+      {/* Page title banner */}
+      <section className="bg-mist">
+        <div className="mx-auto max-w-7xl px-4 py-12 text-center">
+          <h1 className="font-display text-3xl text-ink sm:text-4xl">{pageTitle}</h1>
+          <p className="mt-2 text-[12px] uppercase tracking-[0.25em] text-ink-faint">
+            <Link href="/" className="transition-colors hover:text-brand-500">Home</Link>
+            <span className="mx-2">/</span>
+            <span className="text-ink">Shop</span>
+          </p>
+        </div>
+      </section>
 
-      {/* Search */}
-      <form action="/products" className="mt-4 flex gap-2">
-        {params.category && (
-          <input type="hidden" name="category" value={params.category} />
-        )}
-        <input
-          name="q"
-          defaultValue={params.q ?? ""}
-          placeholder="Search handmade products…"
-          className="w-full rounded-lg border border-stone-300 bg-white px-4 py-2.5 outline-none focus:ring-2 focus:ring-amber-500"
-        />
-        <button className="rounded-lg bg-amber-600 px-5 py-2.5 font-semibold text-white hover:bg-amber-700">
-          Search
-        </button>
-      </form>
-
-      {/* Category chips */}
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-        <Link
-          href={qs({ category: undefined })}
-          className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${!params.category ? "border-amber-600 bg-amber-600 text-white" : "border-stone-300 bg-white text-stone-700"}`}
-        >
-          All
-        </Link>
-        {((categories as Category[]) ?? []).map((c) => (
-          <Link
-            key={c.id}
-            href={qs({ category: c.slug })}
-            className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${params.category === c.slug ? "border-amber-600 bg-amber-600 text-white" : "border-stone-300 bg-white text-stone-700"}`}
-          >
-            {c.name}
-          </Link>
-        ))}
-      </div>
-
-      {/* Sort + price filter */}
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-stone-500">Sort:</span>
-        {[
-          ["newest", "Newest"],
-          ["price_asc", "Price ↑"],
-          ["price_desc", "Price ↓"],
-          ["rating", "Rating"],
-        ].map(([key, label]) => (
-          <Link
-            key={key}
-            href={qs({ sort: key })}
-            className={`rounded-lg px-2.5 py-1 ${(params.sort ?? "newest") === key ? "bg-stone-800 text-white" : "bg-white text-stone-600 border border-stone-300"}`}
-          >
-            {label}
-          </Link>
-        ))}
-        <form action="/products" className="ml-auto flex items-center gap-1">
-          {params.q && <input type="hidden" name="q" value={params.q} />}
+      <div className="mx-auto max-w-7xl px-4 py-10">
+        {/* Search */}
+        <form action="/products" className="mx-auto flex max-w-xl">
           {params.category && (
             <input type="hidden" name="category" value={params.category} />
           )}
           <input
-            name="min"
-            defaultValue={params.min ?? ""}
-            placeholder="₹ min"
-            inputMode="numeric"
-            className="w-20 rounded-lg border border-stone-300 bg-white px-2 py-1"
+            name="q"
+            defaultValue={params.q ?? ""}
+            placeholder="Search handmade products…"
+            className="w-full border border-line bg-white px-4 py-3 text-sm outline-none transition-colors focus:border-brand-500"
           />
-          <span className="text-stone-400">–</span>
-          <input
-            name="max"
-            defaultValue={params.max ?? ""}
-            placeholder="₹ max"
-            inputMode="numeric"
-            className="w-20 rounded-lg border border-stone-300 bg-white px-2 py-1"
-          />
-          <button className="rounded-lg border border-stone-300 bg-white px-3 py-1 hover:bg-stone-100">
-            Go
+          <button className="shrink-0 bg-ink px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-brand-500">
+            Search
           </button>
         </form>
-      </div>
 
-      {/* Grid */}
-      {products && products.length > 0 ? (
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {(products as Product[]).map((p) => (
-            <ProductCard key={p.id} product={p} />
+        {/* Category chips */}
+        <div className="mt-8 flex flex-wrap justify-center gap-2">
+          <Link
+            href={qs({ category: undefined })}
+            className={`border px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors ${
+              !params.category
+                ? "border-ink bg-ink text-white"
+                : "border-line bg-white text-ink-soft hover:border-brand-500 hover:text-brand-500"
+            }`}
+          >
+            All
+          </Link>
+          {((categories as Category[]) ?? []).map((c) => (
+            <Link
+              key={c.id}
+              href={qs({ category: c.slug })}
+              className={`border px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors ${
+                params.category === c.slug
+                  ? "border-ink bg-ink text-white"
+                  : "border-line bg-white text-ink-soft hover:border-brand-500 hover:text-brand-500"
+              }`}
+            >
+              {c.name}
+            </Link>
           ))}
         </div>
-      ) : (
-        <p className="mt-10 rounded-xl border border-dashed border-stone-300 bg-white p-10 text-center text-stone-500">
-          No products found. Try a different search or category.
-        </p>
-      )}
+
+        {/* Sort + price filter */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 border-y border-line py-3 text-sm lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] uppercase tracking-[0.2em] text-ink-faint">
+              Sort by
+            </span>
+            {[
+              ["newest", "Newest"],
+              ["price_asc", "Price ↑"],
+              ["price_desc", "Price ↓"],
+              ["rating", "Top rated"],
+            ].map(([key, label]) => (
+              <Link
+                key={key}
+                href={qs({ sort: key })}
+                className={`px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+                  (params.sort ?? "newest") === key
+                    ? "bg-ink text-white"
+                    : "text-ink-soft hover:text-brand-500"
+                }`}
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
+          <form action="/products" className="flex items-center gap-1.5">
+            {params.q && <input type="hidden" name="q" value={params.q} />}
+            {params.category && (
+              <input type="hidden" name="category" value={params.category} />
+            )}
+            <input
+              name="min"
+              defaultValue={params.min ?? ""}
+              placeholder="₹ min"
+              inputMode="numeric"
+              className="w-20 border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-500"
+            />
+            <span className="text-ink-faint">–</span>
+            <input
+              name="max"
+              defaultValue={params.max ?? ""}
+              placeholder="₹ max"
+              inputMode="numeric"
+              className="w-20 border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-500"
+            />
+            <button className="border border-ink px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-white">
+              Go
+            </button>
+          </form>
+        </div>
+
+        {/* Grid */}
+        {products && products.length > 0 ? (
+          <>
+            <p className="mt-6 text-center text-xs uppercase tracking-[0.2em] text-ink-faint">
+              {products.length} product{products.length === 1 ? "" : "s"}
+            </p>
+            <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+              {(products as Product[]).map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="mx-auto mt-12 max-w-lg border border-dashed border-line bg-mist p-10 text-center text-sm text-ink-faint">
+            No products found. Try a different search or category.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

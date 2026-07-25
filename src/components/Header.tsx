@@ -7,51 +7,97 @@ export default async function Header() {
   const { profile } = await getSession();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
-        <Link href="/" className="text-xl font-extrabold tracking-tight text-amber-700">
-          ghar<span className="text-stone-800">kala</span>
-          <span className="ml-2 hidden rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 sm:inline">
-            ✓ Verified Homemade · Surat
-          </span>
-        </Link>
+    <>
+      {/* Announcement bar */}
+      <div className="bg-ink text-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-center gap-6 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.2em] sm:justify-between">
+          <p className="hidden sm:block">✓ Every product verified homemade</p>
+          <p>Free delivery in Surat above ₹499</p>
+          <p className="hidden sm:block">Razorpay · Cash on delivery</p>
+        </div>
+      </div>
 
-        <nav className="flex items-center gap-1 text-sm">
-          <Link href="/products" className="rounded-lg px-3 py-2 font-medium text-stone-700 hover:bg-stone-100">
-            Shop
+      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
+          {/* Logo */}
+          <Link href="/" className="font-display text-[26px] leading-none text-ink">
+            ghar<span className="text-brand-500">kala</span>
           </Link>
-          <CartBadge />
-          {profile ? (
-            <>
-              <Link href="/orders" className="rounded-lg px-3 py-2 font-medium text-stone-700 hover:bg-stone-100">
-                Orders
-              </Link>
-              {profile.is_seller ? (
-                <Link href="/seller" className="rounded-lg px-3 py-2 font-medium text-amber-700 hover:bg-amber-50">
-                  Seller
-                </Link>
-              ) : (
-                <Link href="/seller/apply" className="hidden rounded-lg px-3 py-2 font-medium text-amber-700 hover:bg-amber-50 sm:block">
-                  Sell with us
-                </Link>
-              )}
-              {profile.is_admin && (
-                <Link href="/admin" className="rounded-lg px-3 py-2 font-medium text-purple-700 hover:bg-purple-50">
-                  Admin
-                </Link>
-              )}
-              <LogoutButton />
-            </>
-          ) : (
+
+          {/* Primary nav */}
+          <nav className="hidden items-center gap-7 md:flex">
+            <Link href="/" className="nav-link">Home</Link>
+            <Link href="/products" className="nav-link">Shop</Link>
+            <Link href="/products?sort=newest" className="nav-link">New arrivals</Link>
+            <Link href="/products?sort=rating" className="nav-link">Best rated</Link>
+            {profile?.is_seller ? (
+              <Link href="/seller" className="nav-link text-brand-500">Seller</Link>
+            ) : (
+              <Link href="/seller/apply" className="nav-link text-brand-500">Sell with us</Link>
+            )}
+            {profile?.is_admin && (
+              <Link href="/admin" className="nav-link">Admin</Link>
+            )}
+          </nav>
+
+          {/* Icons */}
+          <div className="flex items-center gap-1 text-sm">
             <Link
-              href="/login"
-              className="rounded-lg bg-amber-600 px-4 py-2 font-semibold text-white hover:bg-amber-700"
+              href="/products"
+              aria-label="Search"
+              className="p-2 text-ink transition-colors hover:text-brand-500"
             >
-              Login
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.8-3.8" strokeLinecap="round" />
+              </svg>
             </Link>
+            {profile ? (
+              <Link
+                href="/orders"
+                aria-label="My orders"
+                className="p-2 text-ink transition-colors hover:text-brand-500"
+              >
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" strokeLinecap="round" />
+                </svg>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                aria-label="Login"
+                className="p-2 text-ink transition-colors hover:text-brand-500"
+              >
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" strokeLinecap="round" />
+                </svg>
+              </Link>
+            )}
+            <CartBadge />
+            {profile && <LogoutButton />}
+          </div>
+        </div>
+
+        {/* Mobile nav */}
+        <nav className="flex items-center gap-5 overflow-x-auto border-t border-line px-4 py-2.5 no-scrollbar md:hidden">
+          <Link href="/" className="nav-link whitespace-nowrap">Home</Link>
+          <Link href="/products" className="nav-link whitespace-nowrap">Shop</Link>
+          <Link href="/products?sort=newest" className="nav-link whitespace-nowrap">New arrivals</Link>
+          {profile?.is_seller ? (
+            <Link href="/seller" className="nav-link whitespace-nowrap text-brand-500">Seller</Link>
+          ) : (
+            <Link href="/seller/apply" className="nav-link whitespace-nowrap text-brand-500">Sell with us</Link>
+          )}
+          {profile?.is_admin && (
+            <Link href="/admin" className="nav-link whitespace-nowrap">Admin</Link>
+          )}
+          {profile && (
+            <Link href="/orders" className="nav-link whitespace-nowrap">Orders</Link>
           )}
         </nav>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

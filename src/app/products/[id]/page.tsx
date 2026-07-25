@@ -49,11 +49,11 @@ export default async function ProductPage({
     .limit(20);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6">
-      <div className="grid gap-8 md:grid-cols-2">
+    <div className="mx-auto max-w-6xl px-4 py-10">
+      <div className="grid gap-10 md:grid-cols-2">
         {/* Photos */}
         <div>
-          <div className="aspect-square overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
+          <div className="aspect-square overflow-hidden bg-mist">
             {p.photos?.[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={p.photos[0]} alt={p.title} className="h-full w-full object-cover" />
@@ -62,14 +62,14 @@ export default async function ProductPage({
             )}
           </div>
           {p.photos && p.photos.length > 1 && (
-            <div className="mt-2 grid grid-cols-5 gap-2">
+            <div className="mt-3 grid grid-cols-5 gap-3">
               {p.photos.slice(1, 6).map((ph, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   key={i}
                   src={ph}
                   alt=""
-                  className="aspect-square rounded-lg border border-stone-200 object-cover"
+                  className="aspect-square border border-line object-cover"
                 />
               ))}
             </div>
@@ -78,51 +78,51 @@ export default async function ProductPage({
 
         {/* Info */}
         <div>
-          <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+          <span className="inline-block bg-brand-50 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-brand-600">
             ✓ Verified Homemade
           </span>
-          <h1 className="mt-3 text-2xl font-bold text-stone-900">{p.title}</h1>
+          <h1 className="mt-4 font-display text-3xl text-ink sm:text-4xl">{p.title}</h1>
 
           <div className="mt-2 flex items-center gap-3 text-sm">
             {p.rating_count > 0 ? (
-              <span className="font-semibold text-amber-600">
+              <span className="font-semibold text-amber-500">
                 ★ {Number(p.rating_avg).toFixed(1)}{" "}
-                <span className="font-normal text-stone-500">
+                <span className="font-normal text-ink-faint">
                   ({p.rating_count} review{p.rating_count > 1 ? "s" : ""})
                 </span>
               </span>
             ) : (
-              <span className="text-stone-400">No reviews yet</span>
+              <span className="text-ink-faint">No reviews yet</span>
             )}
             {p.categories && (
               <Link
                 href={`/products?category=${p.categories.slug}`}
-                className="text-stone-500 underline"
+                className="text-[12px] font-semibold uppercase tracking-[0.15em] text-ink-faint transition-colors hover:text-brand-500"
               >
                 {p.categories.name}
               </Link>
             )}
           </div>
 
-          <p className="mt-4 text-3xl font-extrabold text-stone-900">
+          <p className="mt-5 text-3xl font-semibold text-ink">
             {formatINR(p.price)}
           </p>
 
-          <div className="mt-3 space-y-1 text-sm text-stone-600">
+          <div className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm text-ink-soft">
             <p>
               🕐 Made to order — ready in <b>{p.prep_days} day{p.prep_days !== 1 ? "s" : ""}</b>
             </p>
             <p>
               {p.stock > 0 ? (
                 p.stock <= 5 ? (
-                  <span className="font-semibold text-orange-600">
+                  <span className="font-semibold text-orange-500">
                     Only {p.stock} left!
                   </span>
                 ) : (
-                  <span className="text-emerald-600">In stock</span>
+                  <span className="text-brand-500">In stock</span>
                 )
               ) : (
-                <span className="font-semibold text-red-600">Out of stock</span>
+                <span className="font-semibold text-red-500">Out of stock</span>
               )}
             </p>
             <p>🚚 Delivery within Surat city only</p>
@@ -130,7 +130,7 @@ export default async function ProductPage({
 
           <div className="mt-6">
             {sellerUnavailable ? (
-              <p className="rounded-xl bg-stone-100 p-4 text-center text-stone-500">
+              <p className="bg-mist p-4 text-center text-ink-faint">
                 This shop is temporarily unavailable.
               </p>
             ) : (
@@ -153,27 +153,27 @@ export default async function ProductPage({
           {/* Seller card — FR-TRUST-04: shop name + area only, never phone/address */}
           <Link
             href={`/shops/${p.seller_profiles.id}`}
-            className="mt-6 flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 hover:border-amber-400"
+            className="mt-8 flex items-center gap-3 border border-line bg-white p-4 transition-colors hover:border-brand-500"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-xl">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-xl">
               🏠
             </div>
             <div>
-              <p className="font-semibold text-stone-800">
+              <p className="font-display text-base text-ink">
                 {p.seller_profiles.shop_name}
               </p>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-ink-faint">
                 {p.seller_profiles.area}, Surat
                 {p.seller_profiles.rating_count > 0 &&
                   ` · ★ ${Number(p.seller_profiles.rating_avg).toFixed(1)}`}
               </p>
             </div>
-            <span className="ml-auto text-sm text-amber-700">Visit shop →</span>
+            <span className="ml-auto text-[12px] font-semibold uppercase tracking-[0.12em] text-brand-500">Visit shop →</span>
           </Link>
 
           <div className="mt-6">
-            <h2 className="font-semibold text-stone-800">About this product</h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-stone-600">
+            <h2 className="font-display text-xl text-ink">About this product</h2>
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-soft">
               {p.description || "Handmade with care."}
             </p>
           </div>
@@ -181,25 +181,25 @@ export default async function ProductPage({
       </div>
 
       {/* Reviews */}
-      <section className="mt-12">
-        <h2 className="text-lg font-bold text-stone-800">Customer reviews</h2>
+      <section className="mt-16 border-t border-line pt-10">
+        <h2 className="text-center font-display text-2xl text-ink">Customer reviews</h2>
         {reviews && reviews.length > 0 ? (
-          <div className="mt-4 space-y-4">
+          <div className="mt-6 space-y-4">
             {(reviews as Review[]).map((r) => (
-              <div key={r.id} className="rounded-xl border border-stone-200 bg-white p-4">
+              <div key={r.id} className="border border-line bg-white p-5">
                 <p className="text-amber-500">
                   {"★".repeat(r.stars)}
-                  <span className="text-stone-300">{"★".repeat(5 - r.stars)}</span>
+                  <span className="text-line">{"★".repeat(5 - r.stars)}</span>
                 </p>
-                {r.text && <p className="mt-1 text-sm text-stone-700">{r.text}</p>}
-                <p className="mt-1 text-xs text-stone-400">
+                {r.text && <p className="mt-2 text-sm text-ink-soft">{r.text}</p>}
+                <p className="mt-2 text-xs uppercase tracking-[0.1em] text-ink-faint">
                   Verified purchase · {new Date(r.created_at).toLocaleDateString("en-IN")}
                 </p>
               </div>
             ))}
           </div>
         ) : (
-          <p className="mt-3 text-sm text-stone-500">
+          <p className="mt-4 text-center text-sm text-ink-faint">
             No reviews yet. Reviews can only be written by verified buyers.
           </p>
         )}
