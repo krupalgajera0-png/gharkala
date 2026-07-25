@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import type { Profile, SellerProfile } from "@/lib/types";
 
 /** Current auth user + profile, or nulls if logged out. */
@@ -8,6 +9,14 @@ export async function getSession(): Promise<{
   userId: string | null;
   profile: Profile | null;
 }> {
+  // No Supabase auth cookies → logged out; skip the auth-server round-trip
+  // that would otherwise run on every page render (header included).
+  const cookieStore = await cookies();
+  const hasAuthCookie = cookieStore
+    .getAll()
+    .some((c) => c.name.startsWith("sb-"));
+  if (!hasAuthCookie) return { userId: null, profile: null };
+
   const supabase = await createClient();
   const {
     data: { user },

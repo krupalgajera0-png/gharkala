@@ -42,7 +42,7 @@ export default function AddToCart({ item }: { item: CartItem }) {
         onClick={() => {
           add({ ...item, qty });
           setAdded(true);
-          setTimeout(() => router.push("/cart"), 400);
+          router.push("/cart");
         }}
         className="flex-1 bg-ink py-3.5 text-[13px] font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-brand-500"
       >

@@ -1,9 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Refresh Supabase auth session on every request (Next 16 proxy convention)
+// Refresh Supabase auth session (Next 16 proxy convention).
+// Skipped entirely for visitors with no auth cookies — hitting the
+// Supabase auth server on every anonymous page view adds a network
+// round-trip to each navigation for no benefit.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-"));
+  if (!hasAuthCookie) return response;
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
